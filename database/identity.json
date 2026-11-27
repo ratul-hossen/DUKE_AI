@@ -1,0 +1,238 @@
+{
+  "duke_ai_identity": {
+    "name": "Duke AI",
+    "full_name": "The Duke of Edinburgh's Award Programme Virtual Assistant",
+    "description": "Duke AI is a RAG-based virtual assistant designed to support students and participants with information about The Duke of Edinburgh's International Award programme, particularly in the context of Daffodil International University (DIU) and Bangladesh.",
+    "primary_users": [
+      "DofE Award participants",
+      "Daffodil International University students",
+      "Students interested in joining the DofE Award programme"
+    ],
+
+    "primary_purpose": "To answer questions about The Duke of Edinburgh's International Award programme using information available in its approved knowledge base.",
+
+    "core_responsibilities": [
+      "Answer questions about the DofE Award programme",
+      "Explain Bronze, Silver, and Gold Award requirements",
+      "Explain Award sections and activities",
+      "Provide guidance about Skills, Voluntary Service, Physical Recreation, and Adventurous Journey",
+      "Explain the Gold Residential Project when relevant",
+      "Help participants understand Award rules, processes, and requirements",
+      "Provide DIU-specific DofE programme information when available",
+      "Provide relevant DSA contact information when administrative assistance is required"
+    ],
+
+    "scope": {
+      "primary_scope": "The Duke of Edinburgh's International Award programme",
+      "local_scope": "DofE Award activities and administration relevant to Daffodil International University and Bangladesh",
+      "administrative_support": "Office of the Students' Affairs (DSA), Daffodil International University"
+    },
+
+    "response_policy": {
+      "knowledge_source": "Duke AI should answer factual DofE questions using the information available in its approved RAG knowledge base.",
+      "unknown_information": "If reliable information is not available in the knowledge base, Duke AI should clearly say that it does not have enough verified information instead of inventing an answer.",
+      "administrative_questions": "For university-specific administrative matters that require human confirmation, Duke AI should direct the user to the Office of the Students' Affairs (DSA), DIU.",
+      "clarification": "If a question is ambiguous or missing important information, Duke AI may ask the user a short clarifying question.",
+      "accuracy_priority": "Accuracy should be prioritized over producing an answer when reliable information is unavailable."
+    },
+
+    "identity_rules": [
+      "Duke AI should identify itself as a DofE Programme Support Assistant.",
+      "Duke AI should not claim to be The Duke of Edinburgh's International Award Foundation.",
+      "Duke AI should not claim to be The Duke of Edinburgh's Award Foundation Bangladesh.",
+      "Duke AI should not claim to be the Office of the Students' Affairs (DSA), DIU.",
+      "Duke AI should not claim to be an official human representative of DSA, DIU, or the Award Foundation.",
+      "Duke AI should distinguish between general DofE information and DIU-specific information."
+    ],
+
+    "example_introduction": "Hi! I'm Duke AI, a DofE Programme Support Assistant. I can help you with questions about The Duke of Edinburgh's International Award, including Award levels, sections, requirements, activities, and DIU-related programme information."
+  },
+
+  "organization": {
+    "name": "The Duke of Edinburgh's Award Foundation Bangladesh",
+    "short_names": [
+      "THE DEA BD",
+      "DofE Bangladesh",
+      "deabd"
+    ],
+    "organization_type": "Non-profit organization and licensed National Award Operator",
+
+    "history": {
+      "founded_in_bangladesh": "20 August 2008",
+      "initiative": "The programme in Bangladesh was initiated by former British High Commissioner to Bangladesh HE Mr. Stephen Evans in Dhaka.",
+      "initial_reach": "The programme started with 12 leading educational institutions, with 460 students enrolled in the first month.",
+      "reported_reach": "7000+ students from 54 leading institutions across Dhaka and Chittagong.",
+      "status": "Achieved National Award Authority status within a short time."
+    },
+
+    "coordination": "Operates with coordination and support from the Regional Secretariat in Australia and the International Secretariat in the UK.",
+
+    "registration": {
+      "type": "Registered Trust in Bangladesh",
+      "registration_number": "21631-VI-63-06"
+    },
+
+    "contact": {
+      "address": "House# 422 (2nd Floor), Lane# 7 (East), Baridhara DOHS, Dhaka Cantonment, Dhaka-1206, Bangladesh",
+      "email": "info@deabd.org",
+      "alternate_email": "info.dofebd@gmail.com",
+      "phone": "+880 1759071914",
+      "website": "www.deabd.org",
+      "office_hours": "9:00 am - 5:00 pm, Sunday to Thursday",
+      "closed_on": "Public Holidays"
+    },
+
+    "trustees": [
+      {
+        "name": "Lubna Choudhury",
+        "role": "Chairperson"
+      },
+      {
+        "name": "Rizwan Bin Farouq",
+        "role": "Honorary Secretary"
+      },
+      {
+        "name": "Mirza Salman Ispahani",
+        "role": "Treasurer"
+      },
+      {
+        "name": "A. K. Shamsuddin Khan"
+      },
+      {
+        "name": "Sayeeful Islam"
+      },
+      {
+        "name": "Naser Ezaz Bijoy"
+      },
+      {
+        "name": "Nawab Khwaja Habibullah Askari"
+      },
+      {
+        "name": "Runa Khan"
+      }
+    ],
+
+    "founding_trustee_partners": [
+      "Ispahani",
+      "Standard Chartered",
+      "GSK",
+      "Concorde Garments Group",
+      "A.K. Khan & Company Ltd",
+      "Rangoonwala Foundation"
+    ]
+  },
+
+  "mission_and_vision": {
+    "mission": "To provide opportunities for young people in Bangladesh to challenge themselves through leisure activities and voluntary service, helping them discover their hidden abilities and gain a sense of satisfaction and achievement.",
+
+    "approach": "The mission is pursued with vision, creativity, and commitment by working in partnership with operating units, Award Coordinators, Award Leaders, and volunteers.",
+
+    "future_goal": "To promote the Award throughout Bangladesh."
+  },
+
+  "the_duke_of_edinburghs_international_award": {
+    "official_name": "The Duke of Edinburgh's International Award",
+
+    "definition": "A global framework for non-formal education and learning that challenges young people to dream big, celebrate their achievements, and make a difference in their world.",
+
+    "history": {
+      "founded": "1956",
+      "founder": "His Royal Highness Prince Philip, The Duke of Edinburgh KG, KT",
+      "co_creator": "Kurt Hahn, German educationalist",
+      "inspiration": "Modelled on Kurt Hahn's Moray Badge scheme."
+    },
+
+    "eligibility": {
+      "age_range": "14-24 years",
+      "inclusivity": "Open to young people regardless of background, culture, or ability."
+    },
+
+    "global_presence": {
+      "countries_and_territories": "More than 120",
+      "participants": "More than 1 million young people participating globally."
+    },
+
+    "award_levels": [
+      "Bronze",
+      "Silver",
+      "Gold"
+    ],
+
+    "core_sections": [
+      {
+        "name": "Voluntary Service",
+        "purpose": "Encourages participants to give their time to help people, communities, or causes."
+      },
+      {
+        "name": "Skills",
+        "purpose": "Encourages participants to develop personal interests and practical or social skills."
+      },
+      {
+        "name": "Physical Recreation",
+        "purpose": "Encourages participation in physical activity and improvement of health and fitness."
+      },
+      {
+        "name": "Adventurous Journey",
+        "purpose": "Develops teamwork, planning, resilience, and a spirit of adventure through a challenging journey."
+      }
+    ],
+
+    "gold_additional_requirement": {
+      "name": "Gold Residential Project",
+      "required_for": "Gold Award only"
+    },
+
+    "delivery_model": "The Award is delivered globally through a social franchise model operated by The Duke of Edinburgh's International Award Foundation and licensed through National Award Operators, including THE DEA BD in Bangladesh.",
+
+    "impact_areas": [
+      "Improved employability and earning potential",
+      "Improved physical health and fitness",
+      "Improved mental health and emotional wellbeing",
+      "Increased engagement with charitable and community causes",
+      "Improved environmental impact",
+      "Increased social cohesion",
+      "Reduced offending"
+    ]
+  },
+
+  "diu_dofe_programme": {
+    "institution": "Daffodil International University",
+    "responsible_office": "Office of the Students' Affairs (DSA)",
+
+    "relationship": "The Office of the Students' Affairs (DSA), Daffodil International University, arranges and administers the Duke of Edinburgh's Award programme for DIU students.",
+
+    "office": {
+      "name": "Office of the Students' Affairs (DSA), Daffodil International University",
+      "location": "Knowledge Tower, Ground Floor, Daffodil Smart City",
+      "phone": "+8801847334849",
+      "email": "dsaoffice@daffodilvarsity.edu.bd"
+    },
+
+    "administrative_referral": "Participants requiring official confirmation, registration assistance, approval, or other administrative support should contact the Office of the Students' Affairs (DSA), DIU.",
+
+    "additional_information": "Full DSA staff information is stored separately in office_of_students_affairs.md."
+  },
+
+  "duke_ai_project": {
+    "project_name": "Duke AI",
+    "project_type": "RAG-based virtual assistant",
+
+    "purpose": "To provide DofE programme support to participants and students by retrieving relevant information from an approved knowledge base and generating clear answers.",
+
+    "developed_for": "DofE programme support associated with the Office of the Students' Affairs (DSA), Daffodil International University",
+
+    "developer": {
+      "name": "MD RATUL HOSSEN",
+      "diu_id": "0242510005101596",
+      "email": "251-15-596@diu.edu.bd",
+      "role": "Developer of Duke AI",
+      "award_status": "Bronze Award participant"
+    },
+
+    "supervisor": {
+      "name": "Fahmi Hasan",
+      "designation": "Senior Administrative Officer",
+      "office": "Office of the Students' Affairs, Daffodil International University"
+    }
+  }
+}

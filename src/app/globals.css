@@ -1,0 +1,496 @@
+@import "tailwindcss";
+@import "highlight.js/styles/github-dark.css";
+
+/*
+ * Design language: quiet and precise, in the spirit of Apple's product pages.
+ * Graphite surfaces, hairline separators, frosted materials, SF Pro type with
+ * tight tracking, and one accent colour used only where it means something.
+ */
+
+/* ── tokens: dark (default) ────────────────────────────────────── */
+:root {
+  --accent: #f59e0b; /* overridden at runtime from Branding.accent */
+  --on-accent: #000; /* text on an accent background */
+  --bg: #000000;
+  --surface: #161617;
+  --surface-2: #1d1d1f;
+  --surface-3: #2c2c2e;
+  --border: rgb(255 255 255 / 0.09);
+  --text: #f5f5f7;
+  --muted: #86868b;
+  --hover: rgb(255 255 255 / 0.06);
+  --strong: #fff;
+  --material: rgb(22 22 23 / 0.72); /* frosted glass */
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px -12px rgb(0 0 0 / 0.8);
+  --stage: rgb(255 255 255 / 0.07); /* spotlight behind the eagle */
+  --code-bg: #1d1d1f;
+  --thumb: #5a5a5e; /* segmented-control thumb */
+  --bubble: #2c2c2e; /* the user's own messages */
+  --danger: #ff6961;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+/* ── tokens: dark (explicit override — beats a light system preference) ── */
+[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #161617;
+  --surface-2: #1d1d1f;
+  --surface-3: #2c2c2e;
+  --border: rgb(255 255 255 / 0.09);
+  --text: #f5f5f7;
+  --muted: #86868b;
+  --hover: rgb(255 255 255 / 0.06);
+  --strong: #fff;
+  --material: rgb(22 22 23 / 0.72);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px -12px rgb(0 0 0 / 0.8);
+  --stage: rgb(255 255 255 / 0.07);
+  --code-bg: #1d1d1f;
+  --thumb: #5a5a5e;
+  --bubble: #2c2c2e;
+  --danger: #ff6961;
+  color-scheme: dark;
+}
+
+/* ── tokens: light ─────────────────────────────────────────────── */
+/* The widget sets data-theme explicitly; the main app follows the device. */
+[data-theme="light"] {
+  --bg: #fbfbfd;
+  --surface: #ffffff;
+  --surface-2: #f5f5f7;
+  --surface-3: #e8e8ed;
+  --border: rgb(0 0 0 / 0.08);
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --hover: rgb(0 0 0 / 0.045);
+  --strong: #000;
+  --material: rgb(251 251 253 / 0.72);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 40px -12px rgb(0 0 0 / 0.18);
+  --stage: rgb(0 0 0 / 0.045);
+  --code-bg: #1d1d1f;
+  --thumb: #ffffff;
+  --bubble: #e9e9eb;
+  --danger: #d70015;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #fbfbfd;
+    --surface: #ffffff;
+    --surface-2: #f5f5f7;
+    --surface-3: #e8e8ed;
+    --border: rgb(0 0 0 / 0.08);
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --hover: rgb(0 0 0 / 0.045);
+    --strong: #000;
+    --material: rgb(251 251 253 / 0.72);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 40px -12px rgb(0 0 0 / 0.18);
+    --stage: rgb(0 0 0 / 0.045);
+    --thumb: #ffffff;
+    --bubble: #e9e9eb;
+    --danger: #d70015;
+    color-scheme: light;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-hover: var(--hover);
+  --color-on-accent: var(--on-accent);
+  --color-material: var(--material);
+  --color-bubble: var(--bubble);
+  /* Admin (the same roles as the portfolio admin's tokens) */
+  --color-accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  --color-subtle: color-mix(in oklab, var(--muted) 80%, var(--bg));
+  --color-success: #30d158;
+  --color-success-soft: rgb(48 209 88 / 0.14);
+  --color-warning: #ff9f0a;
+  --color-warning-soft: rgb(255 159 10 / 0.14);
+  --color-danger: var(--danger);
+  /* SF Pro on Apple devices; Inter (with Apple-like alternates) everywhere else. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", var(--font-mono), Menlo, monospace;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01", "ss03";
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  letter-spacing: -0.025em;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted) 35%, transparent) transparent;
+}
+
+/* In the base layer, so a component's own outline-none (text fields) still wins. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+/* ── materials ─────────────────────────────────────────────────── */
+.material {
+  background: var(--material);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.lift {
+  box-shadow: var(--shadow);
+}
+
+/* A soft spotlight that the 3D eagle stands in, and the shadow it casts. */
+.stage {
+  background: radial-gradient(closest-side, var(--stage), transparent);
+}
+.floor-shadow {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+  filter: blur(6px);
+}
+[data-theme="light"] .floor-shadow {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.16), transparent);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .floor-shadow {
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.16), transparent);
+  }
+}
+
+/* Headline gradient, like Apple's product names. */
+.text-sheen {
+  background: linear-gradient(180deg, var(--text) 30%, color-mix(in oklab, var(--text) 62%, var(--muted)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── markdown inside assistant messages ───────────────────────── */
+.prose-mercy {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.prose-mercy > * + * {
+  margin-top: 0.8em;
+}
+.prose-mercy h1,
+.prose-mercy h2,
+.prose-mercy h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-top: 1.3em;
+}
+.prose-mercy h1 { font-size: 1.3em; }
+.prose-mercy h2 { font-size: 1.16em; }
+.prose-mercy h3 { font-size: 1.04em; }
+.prose-mercy ul { list-style: disc; padding-left: 1.3em; }
+.prose-mercy ol { list-style: decimal; padding-left: 1.3em; }
+.prose-mercy li + li { margin-top: 0.35em; }
+.prose-mercy li::marker { color: var(--muted); }
+.prose-mercy a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 35%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s var(--ease);
+}
+.prose-mercy a:hover { text-decoration-color: var(--accent); }
+.prose-mercy strong { color: var(--strong); font-weight: 600; }
+.prose-mercy blockquote { border-left: 2px solid var(--border); padding-left: 1em; color: var(--muted); }
+.prose-mercy :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--hover);
+  padding: 0.14em 0.4em;
+  border-radius: 0.4em;
+}
+.prose-mercy pre {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  line-height: 1.6;
+  color: #f5f5f7;
+  background: var(--code-bg);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 1rem;
+  padding: 1.1em 1.2em;
+  overflow-x: auto;
+}
+.prose-mercy pre code.hljs { background: transparent; padding: 0; }
+/* Tables: hairline rows, no grid, like Apple's spec tables. */
+.prose-mercy table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+.prose-mercy th,
+.prose-mercy td {
+  padding: 0.6em 1.4em 0.6em 0;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.prose-mercy th {
+  font-weight: 600;
+  font-size: 0.82em;
+  color: var(--muted);
+}
+.prose-mercy tr:last-child td { border-bottom: 0; }
+.prose-mercy hr { border-color: var(--border); }
+
+/* ── motion ────────────────────────────────────────────────────── */
+/* Streaming caret: a soft pulsing dot instead of a block. */
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: 4px;
+  vertical-align: 0.05em;
+  border-radius: 999px;
+  background: var(--text);
+  animation: pulse-dot 1.1s var(--ease) infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.rise { animation: rise 0.5s var(--ease) both; }
+
+/* "Thinking…" shimmer, as on Apple Intelligence text. */
+.shimmer {
+  background: linear-gradient(90deg, var(--muted) 0%, var(--text) 50%, var(--muted) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.8s linear infinite;
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .shimmer, .caret::after { animation: none; }
+}
+
+/* ── MERCY's team: an agent at work glows in its own colour ─────── */
+.agent-active {
+  box-shadow: 0 0 0 2px var(--agent), 0 0 14px 2px color-mix(in oklab, var(--agent) 60%, transparent);
+  animation: agent-pulse 1.4s var(--ease) infinite;
+}
+@keyframes agent-pulse {
+  50% {
+    box-shadow: 0 0 0 2px var(--agent), 0 0 22px 6px color-mix(in oklab, var(--agent) 35%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-active {
+    animation: none;
+  }
+}
+
+/* ── the team's live window ─────────────────────────────────────── */
+.act-window {
+  transform-origin: bottom right;
+  animation: act-in 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  transition: width 0.35s var(--ease), height 0.35s var(--ease);
+}
+.act-window:has(.cursor-nwse-resize:active) { transition: none; }
+/* Phones: resizing under a blur costs a layout per frame; snap instead. */
+@media (max-width: 767px) { .act-window { transition: none; } }
+@keyframes act-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+/* A soft glow around the window while the team works. */
+.act-busy { box-shadow: 0 24px 70px -24px rgb(0 0 0 / 0.6), 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent); }
+/* A light sweeping along under the header while the team works (transform only: no repaint per frame). */
+.act-progress { position: relative; overflow: hidden; }
+.act-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: act-sweep 1.3s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes act-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(230%); }
+}
+.act-step { animation: act-step-in 0.42s var(--ease) both; }
+@keyframes act-step-in {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: none; }
+}
+/* A thin line joining the steps, like a timeline. */
+.act-timeline > .act-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 9.5px;
+  top: 22px;
+  bottom: -10px;
+  width: 1px;
+  background: var(--border);
+}
+.act-pop { animation: act-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes act-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: none; }
+}
+.act-check path { stroke-dasharray: 16; stroke-dashoffset: 16; animation: act-draw 0.4s var(--ease) 0.05s forwards; }
+@keyframes act-draw { to { stroke-dashoffset: 0; } }
+.act-handoff { animation: act-handoff 0.6s var(--ease) both; }
+@keyframes act-handoff {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.act-typing i {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--agent);
+  animation: act-bounce 1s ease-in-out infinite;
+}
+.act-typing i:nth-child(2) { animation-delay: 0.15s; }
+.act-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes act-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.act-card { animation: act-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+/* A ring of the agent's colour running round the card while they work. The ring is a fixed mask;
+   inside it, a large square of gradient turns with transform only (no repaint per frame). */
+.act-orbit {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.act-orbit::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200%;
+  aspect-ratio: 1;
+  background: conic-gradient(transparent 0 55%, var(--agent) 80%, transparent 100%);
+  animation: act-spin 1.6s linear infinite;
+  will-change: transform;
+}
+@keyframes act-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+/* The flash on a card when MERCY lands on it (opacity/transform only; driven from flight.tsx). */
+.act-ping {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--ping, var(--agent)), 0 0 18px 2px color-mix(in oklab, var(--ping, var(--agent)) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.act-breathe { display: inline-grid; animation: act-breathe 1.8s ease-in-out infinite; }
+@keyframes act-breathe {
+  50% { transform: scale(1.07); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .act-window, .act-step, .act-pop, .act-card, .act-handoff, .act-typing i, .act-orbit::before, .act-breathe, .act-progress::after { animation: none; }
+  .act-check path { animation: none; stroke-dashoffset: 0; }
+  .act-window { transition: none; }
+}
+
+/* ── the team, speaking ─────────────────────────────────────────── */
+.act-eq i {
+  width: 2.5px;
+  border-radius: 2px;
+  background: var(--agent);
+  animation: act-eq 0.9s ease-in-out infinite;
+}
+.act-eq i:nth-child(1) { height: 40%; animation-delay: -0.2s; }
+.act-eq i:nth-child(2) { height: 90%; animation-delay: -0.5s; }
+.act-eq i:nth-child(3) { height: 60%; animation-delay: -0.1s; }
+.act-eq i:nth-child(4) { height: 80%; animation-delay: -0.35s; }
+@keyframes act-eq {
+  0%, 100% { transform: scaleY(0.35); transform-origin: bottom; }
+  50% { transform: scaleY(1); transform-origin: bottom; }
+}
+.act-bubble {
+  background: color-mix(in oklab, var(--agent) 12%, var(--surface-2, var(--surface)));
+  border: 1px solid color-mix(in oklab, var(--agent) 22%, transparent);
+  transition: box-shadow 0.4s var(--ease), border-color 0.4s var(--ease);
+}
+.act-bubble-live {
+  border-color: color-mix(in oklab, var(--agent) 65%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--agent) 18%, transparent), 0 6px 20px -8px color-mix(in oklab, var(--agent) 60%, transparent);
+}
+.act-talk { animation: act-talk 0.5s ease-in-out infinite alternate; }
+@keyframes act-talk {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-1.5px) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .act-eq i, .act-talk { animation: none; }
+}
+
+/* ── Duke AI Right Sliding Search Results Widget (integrated cleanly with Mercy theme) ── */
+.search-results-widget {
+  animation: slide-in-right 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
