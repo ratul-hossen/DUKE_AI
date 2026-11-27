@@ -31,11 +31,24 @@ export class SentenceBuffer {
   }
 }
 
-export function useSpeechInput(lang = "en-US") {
+export function useSpeechInput(lang = "en-US", onFinal?: (text: string) => void) {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
+  const [supported, setSupported] = useState(false);
   const recognition = useRef<any>(null);
-  const supported = typeof window !== "undefined" && ("webkitSpeechRecognition" in window || "SpeechRecognition" in window);
+  const finalText = useRef("");
+  const onFinalRef = useRef(onFinal);
+
+  useEffect(() => {
+    setSupported(
+      typeof window !== "undefined" &&
+        ("webkitSpeechRecognition" in window || "SpeechRecognition" in window)
+    );
+  }, []);
+
+  useEffect(() => {
+    onFinalRef.current = onFinal;
+  }, [onFinal]);
 
   useEffect(() => {
     if (!supported) return;
@@ -46,15 +59,23 @@ export function useSpeechInput(lang = "en-US") {
     rec.lang = lang;
 
     rec.onresult = (e: any) => {
-      let current = "";
+      let interimText = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        current += e.results[i][0].transcript;
+        const transcript = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText.current += transcript;
+        else interimText += transcript;
       }
-      setInterim(current);
+      setInterim(interimText);
     };
 
     rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
+    rec.onend = () => {
+      setListening(false);
+      setInterim("");
+      const text = finalText.current.trim();
+      finalText.current = "";
+      if (text) onFinalRef.current?.(text);
+    };
     recognition.current = rec;
 
     return () => {
@@ -67,6 +88,7 @@ export function useSpeechInput(lang = "en-US") {
   const start = useCallback(() => {
     if (!recognition.current) return;
     try {
+      finalText.current = "";
       setInterim("");
       recognition.current.start();
       setListening(true);

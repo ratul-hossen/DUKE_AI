@@ -1,9 +1,23 @@
 import { NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
-import { auth } from "@/lib/auth";
 import { getAdminSql } from "@/lib/db";
+import { ensureDatabaseReady } from "@/lib/bootstrap";
+import {
+  requireAdmin,
+  badRequest,
+  serverError,
+  byteLength,
+  isValidCategory,
+  normaliseSlug,
+} from "@/lib/adminApi";
 import { chunkMarkdown, embedText } from "@/lib/rag";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const MAX_CONTENT_BYTES = 400_000;
 
 const FALLBACK_CATEGORY_MAP: Record<string, string> = {
   "award_framework.md": "award_levels",
@@ -30,9 +44,10 @@ const FALLBACK_CATEGORY_MAP: Record<string, string> = {
 };
 
 export async function GET() {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const guard = await requireAdmin();
+  if (guard.response) return guard.response;
 
+  await ensureDatabaseReady();
   const sql = getAdminSql();
   if (sql) {
     try {
@@ -48,11 +63,11 @@ export async function GET() {
       `;
       return NextResponse.json({ documents: rows, source: "database" });
     } catch {
-      // fall back to local files if DB not migrated yet
+      // Fall through to the bundled files when the schema is missing.
     }
   }
 
-  // Local file fallback (read-only preview when DB is not connected yet)
+  // Read-only preview of the bundled files (used before db:migrate/db:seed).
   try {
     const dir = path.resolve(process.cwd(), "database/learning_data");
     const files = fs.readdirSync(dir).filter((f) => f.endsWith(".md")).sort();
@@ -76,32 +91,47 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const guard = await requireAdmin();
+  if (guard.response) return guard.response;
 
   const sql = getAdminSql();
   if (!sql) {
-    return NextResponse.json({ error: "Database not configured (DATABASE_URL missing)" }, { status: 503 });
+    return NextResponse.json(
+      { error: "Database not configured. Set DATABASE_URL (or ADMIN_DATABASE_URL)." },
+      { status: 503 }
+    );
   }
 
   try {
-    const body = (await req.json()) as {
+    const raw = await req.text();
+    if (byteLength(raw) > MAX_CONTENT_BYTES + 20_000) {
+      return NextResponse.json({ error: "Document is too large (max 400 KB)." }, { status: 413 });
+    }
+
+    const body = JSON.parse(raw) as {
       slug?: string;
       title?: string;
       category?: string;
       content?: string;
     };
 
-    const rawName = (body.slug || "").trim();
-    const content = (body.content || "").trim();
-    const category = (body.category || "general").trim();
-
-    if (!rawName || !content) {
-      return NextResponse.json({ error: "File name and content are required" }, { status: 400 });
+    const slug = normaliseSlug(body.slug || "");
+    if (!slug) {
+      return badRequest("File name must contain only letters, numbers, dashes or underscores.");
     }
 
-    const slug = rawName.endsWith(".md") ? rawName : `${rawName}.md`;
-    const title = (body.title || /^#\s+(.+)$/m.exec(content)?.[1] || slug.replace(/\.md$/, "")).trim();
+    const content = (body.content || "").trim();
+    if (!content) return badRequest("Document content is required.");
+    if (byteLength(content) > MAX_CONTENT_BYTES) {
+      return NextResponse.json({ error: "Document is too large (max 400 KB)." }, { status: 413 });
+    }
+
+    const category = isValidCategory(body.category) ? body.category : "general";
+    const title = (
+      body.title?.trim() ||
+      /^#\s+(.+)$/m.exec(content)?.[1]?.trim() ||
+      slug.replace(/\.md$/, "")
+    ).slice(0, 200);
 
     const docRows = await sql`
       INSERT INTO documents (slug, title, category, content, enabled)
@@ -119,7 +149,7 @@ export async function POST(req: Request) {
     await sql`DELETE FROM chunks WHERE document_id = ${docId}`;
     const chunks = chunkMarkdown(content);
     for (const chunk of chunks) {
-      const vec = await embedText(`${chunk.heading}\n${chunk.content}`);
+      const vec = await embedText(`${chunk.heading}\n${chunk.content}`, "document");
       const vecLiteral = vec ? `[${vec.join(",")}]` : null;
       await sql`
         INSERT INTO chunks (document_id, chunk_index, heading, content, token_estimate, embedding)
@@ -129,6 +159,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ ok: true, document: { ...doc, chunk_count: chunks.length } });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Upload failed" }, { status: 500 });
+    if (err instanceof SyntaxError) return badRequest("Invalid JSON payload.");
+    return serverError(err, "Upload failed");
   }
 }

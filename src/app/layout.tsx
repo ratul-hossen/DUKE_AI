@@ -6,8 +6,13 @@ import { SettingsProvider } from "@/lib/settingsContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+  ),
   title: `${DEFAULT_BRANDING.name} — ${DEFAULT_BRANDING.tagline}`,
   description: DEFAULT_BRANDING.tagline,
+  applicationName: DEFAULT_BRANDING.name,
   icons: {
     icon: [
       { url: "/icons/icon-16.png",  sizes: "16x16",   type: "image/png" },

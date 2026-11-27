@@ -7,7 +7,7 @@ import rehypeHighlight from "rehype-highlight";
 
 export function Markdown({ content }: { content: string }) {
   return (
-    <div className="prose prose-invert max-w-none text-[15px] leading-relaxed break-words">
+    <div className="prose-mercy max-w-none text-[15px] leading-relaxed break-words">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}

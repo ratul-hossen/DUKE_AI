@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { getAdminSql, isDatabaseConfigured } from "@/lib/db";
 import { getKeyPoolSummary, verifyLiveModels } from "@/lib/keys";
+import { requireAdmin } from "@/lib/adminApi";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export async function GET(req: Request) {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const guard = await requireAdmin();
+  if (guard.response) return guard.response;
 
   const url = new URL(req.url);
   const verify = url.searchParams.get("verify") === "1";
@@ -34,29 +38,31 @@ export async function GET(req: Request) {
       `;
       dbLatencyMs = Date.now() - t0;
       dbConnected = true;
-      documentCount = (docStats[0]?.total as number) || 0;
-      enabledCount = (docStats[0]?.enabled as number) || 0;
-      chunkCount = (chunkStats[0]?.total as number) || 0;
-      embeddedChunks = (chunkStats[0]?.embedded as number) || 0;
+      documentCount = Number(docStats[0]?.total || 0);
+      enabledCount = Number(docStats[0]?.enabled || 0);
+      chunkCount = Number(chunkStats[0]?.total || 0);
+      embeddedChunks = Number(chunkStats[0]?.embedded || 0);
     } catch {
       dbConnected = false;
     }
   }
 
-  const keyPools = getKeyPoolSummary();
   const liveModels = verify ? await verifyLiveModels() : null;
 
-  return NextResponse.json({
-    database: {
-      configured: dbConfigured,
-      connected: dbConnected,
-      latencyMs: dbLatencyMs,
-      documentCount,
-      enabledCount,
-      chunkCount,
-      embeddedChunks,
+  return NextResponse.json(
+    {
+      database: {
+        configured: dbConfigured,
+        connected: dbConnected,
+        latencyMs: dbLatencyMs,
+        documentCount,
+        enabledCount,
+        chunkCount,
+        embeddedChunks,
+      },
+      keyPools: getKeyPoolSummary(),
+      liveModels,
     },
-    keyPools,
-    liveModels,
-  });
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

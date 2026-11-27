@@ -1,14 +1,18 @@
-import { auth } from "@/lib/auth";
+import { auth, isAdminSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { ensureDatabaseReady } from "@/lib/bootstrap";
 import { getAdminSql } from "@/lib/db";
 import { getKeyPoolSummary } from "@/lib/keys";
 import { loadIdentity } from "@/lib/rag";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminDashboardPage() {
   const session = await auth();
-  if (!session) redirect("/admin/login");
+  if (!isAdminSession(session)) redirect("/admin/login");
+  await ensureDatabaseReady();
 
   let docCount = 0;
   let chunkCount = 0;
@@ -35,13 +39,13 @@ export default async function AdminDashboardPage() {
       chunkCount = Number(cRows[0]?.cnt || 0);
       dbStatus = "Connected";
     } catch {
-      dbStatus = "Schema Pending (run db:migrate)";
+      dbStatus = "Schema Pending";
     }
   }
 
   const pools = getKeyPoolSummary();
   const totalKeys = pools.reduce((a, p) => a + p.total, 0);
-  const identity = await loadIdentity();
+  const identity = await loadIdentity(true);
   const idObj = (identity.duke_ai_identity as Record<string, unknown>) || {};
 
   const stats = [
@@ -56,7 +60,9 @@ export default async function AdminDashboardPage() {
       <div className="flex-1 space-y-6 p-8">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink">Dashboard</h1>
-          <p className="text-sm text-muted">Welcome back, {session.user?.name || "Admin"}. System overview and quick status.</p>
+          <p className="mt-1 text-[14.5px] text-ink/75">
+            Welcome back, {session.user?.name || "Admin"}. System overview and quick status.
+          </p>
         </div>
 
         {/* Stats Grid */}
@@ -67,9 +73,9 @@ export default async function AdminDashboardPage() {
               href={s.link}
               className="rounded-2xl border border-line bg-surface p-5 transition hover:border-line/80 hover:bg-surface-2"
             >
-              <div className="text-xs font-medium text-muted">{s.label}</div>
+              <div className="text-[13.5px] font-medium text-ink/75">{s.label}</div>
               <div className="mt-2 font-display text-2xl font-bold text-ink">{s.value}</div>
-              <div className="mt-1 text-xs text-accent">{s.change}</div>
+              <div className="mt-1 text-[13px] text-accent">{s.change}</div>
             </Link>
           ))}
         </div>
@@ -77,22 +83,22 @@ export default async function AdminDashboardPage() {
         {/* Quick Action Cards */}
         <div className="grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="font-display text-base font-semibold text-ink">Knowledge Base Overview</h2>
-            <p className="mt-1 text-xs text-muted">{docCount} documents organized into DofE categories.</p>
-            <div className="mt-4 space-y-2 text-xs text-ink/80">
-              <div className="flex justify-between border-b border-line pb-2">
+            <h2 className="font-display text-lg font-semibold text-ink">Knowledge Base Overview</h2>
+            <p className="mt-1 text-[13.5px] text-ink/75">{docCount} documents organized into DofE categories.</p>
+            <div className="mt-4 space-y-2.5 text-[14px] text-ink/90">
+              <div className="flex justify-between border-b border-line pb-2.5">
                 <span>Award Levels (Bronze, Silver, Gold, Direct Gold)</span>
                 <span className="font-mono text-accent">{categoryCounts.award_levels} files</span>
               </div>
-              <div className="flex justify-between border-b border-line pb-2">
+              <div className="flex justify-between border-b border-line pb-2.5">
                 <span>Programme Sections</span>
                 <span className="font-mono text-accent">{categoryCounts.programme_sections} files</span>
               </div>
-              <div className="flex justify-between border-b border-line pb-2">
+              <div className="flex justify-between border-b border-line pb-2.5">
                 <span>Policies &amp; Safeguarding</span>
                 <span className="font-mono text-accent">{categoryCounts.policies_safeguarding} files</span>
               </div>
-              <div className="flex justify-between border-b border-line pb-2">
+              <div className="flex justify-between border-b border-line pb-2.5">
                 <span>General (FAQ, History, Governance, Roles)</span>
                 <span className="font-mono text-accent">{categoryCounts.general} files</span>
               </div>
@@ -104,7 +110,7 @@ export default async function AdminDashboardPage() {
             <div className="mt-5">
               <Link
                 href="/admin/knowledge"
-                className="inline-flex items-center text-xs font-semibold text-accent hover:underline"
+                className="inline-flex items-center text-[14px] font-semibold text-accent hover:underline"
               >
                 Manage Knowledge Files &rarr;
               </Link>
@@ -112,15 +118,15 @@ export default async function AdminDashboardPage() {
           </div>
 
           <div className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="font-display text-base font-semibold text-ink">Active Persona &amp; Identity</h2>
-            <p className="mt-1 text-xs text-muted">The assistant identity configured for chat responses.</p>
-            <div className="mt-4 rounded-xl border border-line bg-surface-2 p-3 text-xs leading-relaxed text-muted">
+            <h2 className="font-display text-lg font-semibold text-ink">Active Persona &amp; Identity</h2>
+            <p className="mt-1 text-[13.5px] text-ink/75">The assistant identity configured for chat responses.</p>
+            <div className="mt-4 rounded-xl border border-line bg-surface-2 p-4 text-[14px] leading-relaxed text-ink/85">
               &quot;{String(idObj.description || "Duke AI — The Duke of Edinburgh's Award Programme Assistant.")}&quot;
             </div>
             <div className="mt-5">
               <Link
                 href="/admin/identity"
-                className="inline-flex items-center text-xs font-semibold text-accent hover:underline"
+                className="inline-flex items-center text-[14px] font-semibold text-accent hover:underline"
               >
                 Edit Identity &amp; System Prompt &rarr;
               </Link>

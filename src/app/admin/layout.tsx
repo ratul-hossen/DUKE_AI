@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { DEFAULT_BRANDING } from "@/lib/settings";
-import "../../app/globals.css";
 
 export const metadata: Metadata = {
   title: `Admin — ${DEFAULT_BRANDING.name}`,
-  robots: "noindex,nofollow",
+  robots: { index: false, follow: false },
 };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {

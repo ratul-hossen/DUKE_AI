@@ -1,6 +1,18 @@
+import type { Metadata } from "next";
 import { ChatApp } from "@/components/ChatApp";
-import { DEFAULT_BRANDING, DEFAULT_GREETING } from "@/lib/settings";
+import { loadConfig } from "@/lib/branding";
 
-export default function Home() {
-  return <ChatApp branding={DEFAULT_BRANDING} greeting={DEFAULT_GREETING} />;
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { branding } = await loadConfig(false);
+  return {
+    title: `${branding.name} — ${branding.tagline}`,
+    description: branding.tagline,
+  };
+}
+
+export default async function Home() {
+  const { branding, greeting } = await loadConfig(false);
+  return <ChatApp branding={branding} greeting={greeting} />;
 }

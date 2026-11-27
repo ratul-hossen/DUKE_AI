@@ -32,6 +32,7 @@ import { useDragResize } from "@/lib/useDragResize";
 import { useChat, type Mode } from "./useChat";
 import { SentenceBuffer, useSpeechInput, useSpeechOutput } from "./useVoice";
 import { VoiceOverlay } from "./VoiceOverlay";
+import { onAccent } from "@/lib/color";
 
 const SUGGESTIONS = [
   "What is The Duke of Edinburgh's Award?",
@@ -61,7 +62,7 @@ export function ChatApp({
   const [mode, setMode] = useState<Mode>("auto");
   const [sidebar, setSidebar] = useState(false); // phones: drawer is open
   const [collapsed, setCollapsed] = useState(false); // larger screens: sidebar folded
-  const [lang, setLang] = useState("bn-BD");
+  const [lang, setLang] = useState("en-US");
   const [autoSpeak, setAutoSpeak] = useState(false);
   const [voiceOverlayOpen, setVoiceOverlayOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -87,8 +88,16 @@ export function ChatApp({
     handleSide: "left",
   });
 
-  const mic = useSpeechInput(lang);
+  const mic = useSpeechInput(lang, (transcript) => {
+    setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+  });
   const voice = useSpeechOutput();
+
+  // Apply the admin-configured accent colour to the live document.
+  useEffect(() => {
+    document.documentElement.style.setProperty("--accent", branding.accent);
+    document.documentElement.style.setProperty("--on-accent", onAccent(branding.accent));
+  }, [branding.accent]);
 
   // Load localStorage sessions
   const refreshSessions = useCallback(() => {

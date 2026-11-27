@@ -245,16 +245,16 @@ export function KnowledgeManager() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink">Knowledge Base</h1>
-          <p className="text-sm text-muted">
+          <p className="mt-1 text-[14.5px] text-ink/75">
             {totalFiles} documents organized across {GROUPS.length} categorized groups for RAG retrieval
             {source === "filesystem" ? " (local preview — connect Neon DB to edit & embed)." : "."}
           </p>
         </div>
         <button
           onClick={() => setUploadModalOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-on-accent transition hover:opacity-90 active:scale-95"
+          className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[14px] font-semibold text-on-accent transition hover:opacity-90 active:scale-95"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
@@ -263,7 +263,7 @@ export function KnowledgeManager() {
       </div>
 
       {notice && (
-        <div className="rounded-xl border border-line bg-surface-2 px-4 py-2.5 text-xs text-ink">
+        <div className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-[14px] text-ink">
           {notice}
         </div>
       )}
@@ -281,21 +281,21 @@ export function KnowledgeManager() {
                 className="flex w-full items-center justify-between p-5 text-left transition hover:bg-surface-2"
               >
                 <div>
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-display text-sm font-semibold text-ink">{group.title}</span>
-                    <span className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-[11px] font-mono font-medium text-accent">
+                  <div className="flex items-center gap-3">
+                    <span className="font-display text-[16px] font-semibold text-ink">{group.title}</span>
+                    <span className="rounded-full border border-line bg-surface-2 px-3 py-0.5 text-[12.5px] font-mono font-medium text-accent">
                       {items.length} {items.length === 1 ? "file" : "files"}
                     </span>
                   </div>
-                  <div className="mt-1 text-xs text-muted">{group.description}</div>
+                  <div className="mt-1 text-[13.5px] text-ink/75">{group.description}</div>
                   {group.note && (
-                    <div className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-amber-500/90 font-medium">
+                    <div className="mt-1.5 inline-flex items-center gap-1.5 text-[12.5px] text-amber-500 font-medium">
                       <span>⚠️ Note:</span> {group.note}
                     </div>
                   )}
                 </div>
                 <div className={`text-muted transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <polyline points="6 9 12 15 18 9" />
                   </svg>
                 </div>
@@ -305,26 +305,26 @@ export function KnowledgeManager() {
               {isOpen && (
                 <div className="border-t border-line divide-y divide-line">
                   {items.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-muted">
+                    <div className="p-6 text-center text-[14px] text-muted">
                       No files currently in this group. Upload or move files here.
                     </div>
                   ) : (
                     items.map((item) => (
                       <div
                         key={item.id}
-                        className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between hover:bg-hover/40"
+                        className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between hover:bg-hover/40"
                       >
-                        <div className="flex items-center gap-3">
-                          <svg className="text-muted shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <svg className="text-muted shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                             <polyline points="14 2 14 8 20 8" />
                           </svg>
-                          <span className={`text-xs font-medium font-mono ${item.enabled ? "text-ink" : "text-muted line-through"}`}>
+                          <span className={`text-[14px] font-medium font-mono ${item.enabled ? "text-ink" : "text-muted line-through"}`}>
                             {item.slug}
                           </span>
-                          <span className="text-[11px] text-muted">{formatBytes(item.bytes)}</span>
+                          <span className="text-[13px] text-ink/70">{formatBytes(item.bytes)}</span>
                           {item.chunk_count > 0 && (
-                            <span className="text-[11px] font-mono text-muted">({item.chunk_count} chunks)</span>
+                            <span className="text-[12.5px] font-mono text-ink/70">({item.chunk_count} chunks)</span>
                           )}
                         </div>
 
@@ -334,8 +334,8 @@ export function KnowledgeManager() {
                             type="button"
                             disabled={busyId === item.id}
                             onClick={() => handleToggleEnabled(item)}
-                            className={`rounded-lg border border-line px-2 py-1 text-[11px] font-medium transition ${
-                              item.enabled ? "bg-emerald-500/10 text-emerald-400" : "bg-surface-2 text-muted"
+                            className={`rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium transition ${
+                              item.enabled ? "bg-emerald-500/15 text-emerald-400" : "bg-surface-2 text-muted"
                             }`}
                           >
                             {item.enabled ? "On" : "Off"}
@@ -345,7 +345,7 @@ export function KnowledgeManager() {
                             type="button"
                             disabled={busyId === item.id}
                             onClick={() => openEditor(item)}
-                            className="rounded-lg border border-line bg-surface-2 px-2 py-1 text-[11px] text-ink hover:bg-hover"
+                            className="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[13px] font-medium text-ink hover:bg-hover"
                           >
                             Edit
                           </button>
@@ -354,7 +354,7 @@ export function KnowledgeManager() {
                             type="button"
                             disabled={busyId === item.id}
                             onClick={() => handleReindex(item.id)}
-                            className="rounded-lg border border-line bg-surface-2 px-2 py-1 text-[11px] text-ink hover:bg-hover"
+                            className="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[13px] font-medium text-ink hover:bg-hover"
                           >
                             Re-index
                           </button>
@@ -363,7 +363,7 @@ export function KnowledgeManager() {
                             value={group.id}
                             disabled={busyId === item.id}
                             onChange={(e) => handleMove(item.id, e.target.value)}
-                            className="rounded-lg border border-line bg-surface-2 px-2 py-1 text-[11px] text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+                            className="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[13px] text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
                           >
                             {GROUPS.map((g) => (
                               <option key={g.id} value={g.id}>
@@ -376,7 +376,7 @@ export function KnowledgeManager() {
                             type="button"
                             disabled={busyId === item.id}
                             onClick={() => handleDelete(item)}
-                            className="rounded-lg border border-line bg-surface-2 px-2 py-1 text-[11px] text-danger hover:bg-danger/10"
+                            className="rounded-lg border border-line bg-surface-2 px-3 py-1.5 text-[13px] font-medium text-danger hover:bg-danger/10"
                           >
                             Delete
                           </button>
@@ -396,10 +396,10 @@ export function KnowledgeManager() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-2xl">
             <h2 className="font-display text-lg font-semibold text-ink">Upload Document</h2>
-            <p className="mt-1 text-xs text-muted">Upload markdown (.md) documents to sync with the RAG knowledge base.</p>
+            <p className="mt-1 text-[13.5px] text-ink/75">Upload markdown (.md) documents to sync with the RAG knowledge base.</p>
             <form onSubmit={handleUpload} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-ink mb-1.5">Choose .md File (optional)</label>
+                <label className="block text-[13.5px] font-medium text-ink mb-1.5">Choose .md File (optional)</label>
                 <input
                   type="file"
                   accept=".md,text/markdown,text/plain"
@@ -409,28 +409,28 @@ export function KnowledgeManager() {
                     setFileName(f.name);
                     setFileContent(await f.text());
                   }}
-                  className="w-full text-xs text-muted"
+                  className="w-full text-[13.5px] text-ink/80"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink mb-1.5">File Name</label>
+                <label className="block text-[13.5px] font-medium text-ink mb-1.5">File Name</label>
                 <input
                   type="text"
                   placeholder="e.g. silver_award_guidelines.md"
                   value={fileName}
                   onChange={(e) => setFileName(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-[14px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink mb-1.5">Target Category Group</label>
+                <label className="block text-[13.5px] font-medium text-ink mb-1.5">Target Category Group</label>
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-[14px] text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
                 >
                   {GROUPS.map((g) => (
                     <option key={g.id} value={g.id}>
@@ -441,13 +441,13 @@ export function KnowledgeManager() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-ink mb-1.5">Markdown Content</label>
+                <label className="block text-[13.5px] font-medium text-ink mb-1.5">Markdown Content</label>
                 <textarea
                   rows={6}
                   placeholder="# Heading&#10;Write or paste markdown content..."
                   value={fileContent}
                   onChange={(e) => setFileContent(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface-2 p-3 text-xs font-mono text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="w-full rounded-xl border border-line bg-surface-2 p-3.5 text-[14px] font-mono text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40"
                   required
                 />
               </div>
@@ -456,14 +456,14 @@ export function KnowledgeManager() {
                 <button
                   type="button"
                   onClick={() => setUploadModalOpen(false)}
-                  className="rounded-xl px-4 py-2 text-xs font-medium text-muted hover:bg-hover hover:text-ink"
+                  className="rounded-xl px-4 py-2 text-[13.5px] font-medium text-ink/75 hover:bg-hover hover:text-ink"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={uploading}
-                  className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-on-accent hover:opacity-90 disabled:opacity-50"
+                  className="rounded-xl bg-accent px-5 py-2 text-[13.5px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-50"
                 >
                   {uploading ? "Indexing..." : "Upload & Sync"}
                 </button>
@@ -482,13 +482,13 @@ export function KnowledgeManager() {
               rows={14}
               value={editingDoc.content}
               onChange={(e) => setEditingDoc({ ...editingDoc, content: e.target.value })}
-              className="w-full rounded-xl border border-line bg-surface-2 p-3 text-xs font-mono leading-relaxed text-ink focus:outline-none focus:ring-1 focus:ring-accent"
+              className="w-full rounded-xl border border-line bg-surface-2 p-4 text-[14px] font-mono leading-relaxed text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setEditingDoc(null)}
-                className="rounded-xl px-4 py-2 text-xs font-medium text-muted hover:bg-hover hover:text-ink"
+                className="rounded-xl px-4 py-2 text-[13.5px] font-medium text-ink/75 hover:bg-hover hover:text-ink"
               >
                 Cancel
               </button>
@@ -496,7 +496,7 @@ export function KnowledgeManager() {
                 type="button"
                 disabled={savingEdit}
                 onClick={handleSaveEdit}
-                className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-on-accent hover:opacity-90 disabled:opacity-50"
+                className="rounded-xl bg-accent px-5 py-2 text-[13.5px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-50"
               >
                 {savingEdit ? "Re-indexing..." : "Save & Re-index"}
               </button>

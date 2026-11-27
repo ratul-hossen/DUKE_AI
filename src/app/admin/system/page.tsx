@@ -1,13 +1,17 @@
-import { auth } from "@/lib/auth";
+import { auth, isAdminSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { ensureDatabaseReady } from "@/lib/bootstrap";
 import { getAdminSql, isDatabaseConfigured } from "@/lib/db";
 import { getKeyPoolSummary } from "@/lib/keys";
 import { SystemStatusClient } from "./SystemStatusClient";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminSystemPage() {
   const session = await auth();
-  if (!session) redirect("/admin/login");
+  if (!isAdminSession(session)) redirect("/admin/login");
+  await ensureDatabaseReady();
 
   const dbConfigured = isDatabaseConfigured();
   let dbConnected = false;

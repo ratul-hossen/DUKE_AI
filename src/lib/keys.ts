@@ -20,8 +20,11 @@ export function parseKeyPool(prefix: "GEMINI_API_KEY" | "GROQ_API_KEY" | "TAVILY
 
   const add = (raw: string | undefined) => {
     if (!raw || isPlaceholder(raw)) return;
-    const trimmed = raw.trim();
-    if (!seen.has(trimmed)) {
+    // Allow comma / newline separated values in a single variable, which is
+    // convenient for Vercel's env-var UI.
+    for (const part of raw.split(/[,\n]/)) {
+      const trimmed = part.trim();
+      if (!trimmed || isPlaceholder(trimmed) || seen.has(trimmed)) continue;
       seen.add(trimmed);
       keys.push(trimmed);
     }
@@ -68,6 +71,13 @@ export function markKeyFailed(provider: ProviderKind, key: string, status: numbe
     until: now + durationMs,
     reason: reason || `HTTP ${status}`,
   });
+
+  // Keep the map bounded in a long-lived process.
+  if (cooldowns.size > 2000) {
+    for (const [k, entry] of cooldowns) {
+      if (entry.until <= now) cooldowns.delete(k);
+    }
+  }
 }
 
 export function getAvailableKeys(provider: ProviderKind): string[] {
@@ -138,7 +148,11 @@ export async function verifyLiveModels(): Promise<{
         result.gemini = (data.models || [])
           .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
           .map((m) => m.name.replace(/^models\//, ""))
-          .filter((name) => /gemini-2\.5|gemini-2\.0/.test(name) && !/tts|image|thinking-exp/.test(name));
+          .filter(
+            (name) =>
+              /^gemini-(2\.5|2\.0|3)/.test(name) &&
+              !/tts|image|embedding|aqa|thinking-exp|native-audio/.test(name)
+          );
       }
     } catch {
       // ignore network/timeout
@@ -159,12 +173,13 @@ export async function verifyLiveModels(): Promise<{
           .map((m) => m.id)
           .filter((id) => {
             // Per project decision: gpt-oss 120B, gpt-oss 20B, and free Llama (excluding 70B)
-            if (id.includes("70b")) return false;
+            if (/70b/i.test(id)) return false;
             return (
               id === "openai/gpt-oss-120b" ||
               id === "openai/gpt-oss-20b" ||
               /^meta-llama\/llama-4/i.test(id) ||
-              /^llama-3\.\d+-(8b|instant)/i.test(id)
+              /^meta-llama\/llama-3\.[123]-(8b|3b|1b)/i.test(id) ||
+              /^llama-3\.[123]-(8b|3b|1b|instant)/i.test(id)
             );
           });
       }

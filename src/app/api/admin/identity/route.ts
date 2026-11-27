@@ -1,30 +1,43 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { getAdminSql } from "@/lib/db";
+import { requireAdmin, badRequest, serverError, byteLength } from "@/lib/adminApi";
 import { buildSystemPrompt, loadIdentity } from "@/lib/rag";
 
-export async function GET() {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-  const identity = await loadIdentity();
-  const promptPreview = buildSystemPrompt(identity, []);
-  return NextResponse.json({ identity, promptPreview });
+export async function GET() {
+  const guard = await requireAdmin();
+  if (guard.response) return guard.response;
+
+  const identity = await loadIdentity(true);
+  return NextResponse.json({
+    identity,
+    promptPreview: buildSystemPrompt(identity, []),
+  });
 }
 
 export async function PUT(req: Request) {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const guard = await requireAdmin();
+  if (guard.response) return guard.response;
 
   const sql = getAdminSql();
   if (!sql) {
-    return NextResponse.json({ error: "Database not configured (DATABASE_URL missing)" }, { status: 503 });
+    return NextResponse.json(
+      { error: "Database not configured. Set DATABASE_URL (or ADMIN_DATABASE_URL)." },
+      { status: 503 }
+    );
   }
 
   try {
-    const body = (await req.json()) as { identity?: Record<string, unknown> };
-    if (!body.identity || typeof body.identity !== "object") {
-      return NextResponse.json({ error: "Invalid identity payload" }, { status: 400 });
+    const raw = await req.text();
+    if (byteLength(raw) > 512_000) {
+      return NextResponse.json({ error: "Identity payload is too large (max 512 KB)." }, { status: 413 });
+    }
+
+    const body = JSON.parse(raw) as { identity?: Record<string, unknown> };
+    if (!body.identity || typeof body.identity !== "object" || Array.isArray(body.identity)) {
+      return badRequest("Invalid identity payload.");
     }
 
     await sql`
@@ -33,9 +46,13 @@ export async function PUT(req: Request) {
       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
     `;
 
-    const promptPreview = buildSystemPrompt(body.identity, []);
-    return NextResponse.json({ ok: true, identity: body.identity, promptPreview });
+    return NextResponse.json({
+      ok: true,
+      identity: body.identity,
+      promptPreview: buildSystemPrompt(body.identity, []),
+    });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to save" }, { status: 500 });
+    if (err instanceof SyntaxError) return badRequest("Identity must be valid JSON.");
+    return serverError(err, "Failed to save identity");
   }
 }
