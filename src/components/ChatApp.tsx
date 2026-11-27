@@ -99,6 +99,13 @@ export function ChatApp({
     document.documentElement.style.setProperty("--on-accent", onAccent(branding.accent));
   }, [branding.accent]);
 
+  // Register lightweight service worker so mobile browsers offer "Install app".
+  useEffect(() => {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
+
   // Load localStorage sessions
   const refreshSessions = useCallback(() => {
     const list = loadStoredSessions();

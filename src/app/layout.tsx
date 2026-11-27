@@ -13,6 +13,11 @@ export const metadata: Metadata = {
   title: `${DEFAULT_BRANDING.name} — ${DEFAULT_BRANDING.tagline}`,
   description: DEFAULT_BRANDING.tagline,
   applicationName: DEFAULT_BRANDING.name,
+  appleWebApp: {
+    capable: true,
+    title: DEFAULT_BRANDING.name,
+    statusBarStyle: "black-translucent",
+  },
   icons: {
     icon: [
       { url: "/icons/icon-16.png",  sizes: "16x16",   type: "image/png" },

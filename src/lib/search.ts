@@ -55,6 +55,12 @@ export async function searchTavily(query: string): Promise<WebSearch | null> {
   const keys = getAvailableKeys("tavily");
   if (keys.length === 0) return null;
 
+  // Ensure ambiguous queries like "Duke programme" search for DofE rather than Duke Energy/University.
+  const hasDofEContext = /\b(edinburgh|dofe|deabd|dea bd)\b/i.test(cleanQuery);
+  const tavilyQuery = hasDofEContext
+    ? cleanQuery
+    : `"Duke of Edinburgh's Award" ${cleanQuery}`;
+
   for (const key of keys) {
     try {
       const res = await fetch("https://api.tavily.com/search", {
@@ -62,7 +68,7 @@ export async function searchTavily(query: string): Promise<WebSearch | null> {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           api_key: key,
-          query: cleanQuery,
+          query: tavilyQuery,
           search_depth: "basic",
           include_answer: true,
           max_results: 5,

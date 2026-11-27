@@ -12,6 +12,12 @@ import {
   saveActiveSessionId,
   saveStoredSessions,
 } from "@/lib/client";
+import {
+  BROWSER_LIMIT_MAX,
+  BROWSER_LIMIT_WINDOW_MIN,
+  checkBrowserRateLimit,
+  formatRetryTime,
+} from "@/lib/clientRateLimit";
 
 export type Mode = "auto" | "general" | "realtime";
 
@@ -172,6 +178,25 @@ export function useChat() {
     ) => {
       const clean = text.trim();
       if (!clean || busy) return;
+
+      const limit = checkBrowserRateLimit();
+      if (!limit.allowed) {
+        const userMsg: UiMessage = {
+          id: "msg_" + Date.now(),
+          role: "user",
+          content: clean,
+          createdAt: Date.now(),
+        };
+        const noticeMsg: UiMessage = {
+          id: "msg_limit_" + Date.now(),
+          role: "assistant",
+          content: `You've reached this browser's limit of **${BROWSER_LIMIT_MAX} questions per ${BROWSER_LIMIT_WINDOW_MIN} minutes**. Your quota will renew automatically in **${formatRetryTime(limit.retryAfterMs)}** (or you can continue in another browser).`,
+          pending: false,
+          createdAt: Date.now(),
+        };
+        updateCurrentSession([...messagesRef.current, userMsg, noticeMsg]);
+        return;
+      }
 
       const userMsg: UiMessage = {
         id: "msg_" + Date.now(),
