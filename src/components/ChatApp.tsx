@@ -292,11 +292,11 @@ export function ChatApp({
             onClick={() => setSidebar(false)}
           />
           <aside
-            className={`material fixed inset-y-0 left-0 z-40 w-[272px] overflow-hidden border-r border-line transition-[transform,width] duration-500 ease-[var(--ease)] md:static md:translate-x-0 ${
+            className={`material fixed inset-y-0 left-0 z-40 w-[272px] overflow-hidden border-r border-line transition-[transform,width] duration-500 ease-[var(--ease)] ${
               sidebar ? "translate-x-0" : "-translate-x-full"
-            } ${collapsed ? "md:w-0 md:border-r-0" : ""}`}
+            } ${collapsed ? "md:-translate-x-full" : "md:translate-x-0"}`}
             style={
-              collapsed || isMobile
+              isMobile
                 ? undefined
                 : { width: `${sidebarResize.width}px` }
             }
