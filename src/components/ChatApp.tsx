@@ -88,10 +88,18 @@ export function ChatApp({
     handleSide: "left",
   });
 
-  const mic = useSpeechInput(lang, (transcript) => {
-    setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+  const mic = useSpeechInput(lang, {
+    onPiece: (piece) => {
+      setInput((prev) => (prev ? `${prev} ${piece}` : piece));
+    },
+    onTurnEnd: (transcript) => {
+      void sendVoiceTurn(transcript);
+    },
   });
   const voice = useSpeechOutput();
+  const sendVoiceTurnRef = useRef<(text: string) => void>(() => {});
+  const sendVoiceTurn = (text: string) => sendVoiceTurnRef.current(text);
+  const voiceTurnActive = useRef(false);
 
   // Apply the admin-configured accent colour to the live document.
   useEffect(() => {
@@ -189,6 +197,29 @@ export function ChatApp({
     [busy, autoSpeak, voice, sendChat, mode, onFinish]
   );
 
+  useEffect(() => {
+    sendVoiceTurnRef.current = (transcript: string) => {
+      voiceTurnActive.current = true;
+      void send(transcript, { speak: true });
+    };
+  }, [send]);
+
+  // Hands-free conversation loop: once Duke AI finishes speaking in VoiceOverlay,
+  // automatically start listening again so it feels like a natural live call.
+  useEffect(() => {
+    if (!voiceOverlayOpen) {
+      voiceTurnActive.current = false;
+      return;
+    }
+    if (voiceTurnActive.current && !busy && !voice.speaking && !mic.listening && !mic.error) {
+      voiceTurnActive.current = false;
+      const timer = setTimeout(() => {
+        void mic.start("conversation");
+      }, 350);
+      return () => clearTimeout(timer);
+    }
+  }, [voiceOverlayOpen, busy, voice.speaking, mic]);
+
   const stop = () => {
     thinkingSound.stop();
     stopChat();
@@ -227,7 +258,7 @@ export function ChatApp({
 
   const dictate = async () => {
     if (mic.listening) return mic.stop();
-    mic.start();
+    await mic.start("dictate");
   };
 
   const avatarState: AvatarState = mic.listening
@@ -432,8 +463,9 @@ export function ChatApp({
               <button
                 onClick={() => {
                   voice.unlock();
+                  mic.clearError();
                   setVoiceOverlayOpen(true);
-                  mic.start();
+                  void mic.start("conversation");
                 }}
                 aria-label="Voice conversation"
                 title="Talk hands-free"
@@ -552,7 +584,13 @@ export function ChatApp({
             <textarea
               ref={textarea}
               rows={1}
-              value={mic.listening ? mic.interim || input : input}
+              value={
+                mic.listening && !voiceOverlayOpen && mic.interim
+                  ? input
+                    ? `${input} ${mic.interim}`
+                    : mic.interim
+                  : input
+              }
               onChange={(e) => setInput(e.target.value)}
               onInput={(e) => {
                 const el = e.currentTarget;
@@ -614,6 +652,7 @@ export function ChatApp({
             branding={branding}
             state={avatarState}
             interim={mic.interim}
+            note={mic.error}
             last={messages.at(-1)}
             lang={lang}
             onLang={(v) => {
@@ -621,15 +660,22 @@ export function ChatApp({
               savePref("lang", v);
             }}
             onClose={() => {
+              voiceTurnActive.current = false;
               mic.stop();
               voice.cancel();
               setVoiceOverlayOpen(false);
             }}
             onResume={() => {
               voice.unlock();
-              mic.start();
+              mic.clearError();
+              void mic.start("conversation");
             }}
-            onInterrupt={stop}
+            onInterrupt={() => {
+              stop();
+              voice.unlock();
+              mic.clearError();
+              void mic.start("conversation");
+            }}
           />
         )}
       </main>

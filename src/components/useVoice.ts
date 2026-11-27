@@ -31,13 +31,22 @@ export class SentenceBuffer {
   }
 }
 
-export function useSpeechInput(lang = "en-US", onFinal?: (text: string) => void) {
+export function useSpeechInput(
+  lang = "en-US",
+  callbacks?: {
+    onPiece?: (text: string) => void;
+    onTurnEnd?: (text: string) => void;
+  }
+) {
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
+  const [error, setError] = useState("");
   const [supported, setSupported] = useState(false);
+
   const recognition = useRef<any>(null);
-  const finalText = useRef("");
-  const onFinalRef = useRef(onFinal);
+  const activeMode = useRef<"dictate" | "conversation">("dictate");
+  const turnBuffer = useRef("");
+  const callbacksRef = useRef(callbacks);
 
   useEffect(() => {
     setSupported(
@@ -47,63 +56,123 @@ export function useSpeechInput(lang = "en-US", onFinal?: (text: string) => void)
   }, []);
 
   useEffect(() => {
-    onFinalRef.current = onFinal;
-  }, [onFinal]);
+    callbacksRef.current = callbacks;
+  }, [callbacks]);
 
+  // Abort recognition when language changes
   useEffect(() => {
-    if (!supported) return;
-    const Speech = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    const rec = new Speech();
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.lang = lang;
-
-    rec.onresult = (e: any) => {
-      let interimText = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const transcript = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalText.current += transcript;
-        else interimText += transcript;
-      }
-      setInterim(interimText);
-    };
-
-    rec.onerror = () => setListening(false);
-    rec.onend = () => {
-      setListening(false);
-      setInterim("");
-      const text = finalText.current.trim();
-      finalText.current = "";
-      if (text) onFinalRef.current?.(text);
-    };
-    recognition.current = rec;
-
     return () => {
       try {
-        rec.abort();
+        recognition.current?.abort();
       } catch {}
     };
-  }, [supported, lang]);
+  }, [lang]);
 
-  const start = useCallback(() => {
-    if (!recognition.current) return;
-    try {
-      finalText.current = "";
+  const start = useCallback(
+    async (mode: "dictate" | "conversation" = "dictate") => {
+      if (typeof window === "undefined") return;
+      const Speech = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (!Speech) {
+        setError("Voice input is not supported in this browser. Try Chrome or Edge.");
+        return;
+      }
+
+      // Stop any previous instance cleanly
+      try {
+        recognition.current?.abort();
+      } catch {}
+
+      // Prompt mic permission explicitly first so errors are clear & reliable
+      if (navigator.mediaDevices?.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach((t) => t.stop());
+        } catch {
+          setListening(false);
+          setError("Microphone permission denied. Please allow mic access in your browser.");
+          return;
+        }
+      }
+
+      activeMode.current = mode;
+      turnBuffer.current = "";
       setInterim("");
-      recognition.current.start();
-      setListening(true);
-    } catch {}
-  }, []);
+      setError("");
+
+      const rec = new Speech();
+      rec.continuous = mode === "dictate";
+      rec.interimResults = true;
+      rec.lang = lang;
+
+      rec.onresult = (e: any) => {
+        let interimText = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const transcript = e.results[i][0].transcript;
+          if (e.results[i].isFinal) {
+            if (activeMode.current === "dictate") {
+              callbacksRef.current?.onPiece?.(transcript.trim());
+            } else {
+              turnBuffer.current += (turnBuffer.current ? " " : "") + transcript.trim();
+            }
+          } else {
+            interimText += transcript;
+          }
+        }
+        setInterim(interimText.trim());
+      };
+
+      rec.onerror = (e: any) => {
+        const code = e?.error as string | undefined;
+        setListening(false);
+        setInterim("");
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          setError("Microphone permission denied. Please allow mic access.");
+        } else if (code === "no-speech") {
+          if (activeMode.current === "conversation") {
+            setError("Didn't catch anything. Tap Try again to speak.");
+          }
+        } else if (code === "audio-capture") {
+          setError("No microphone found on this device.");
+        } else if (code === "network") {
+          setError("Speech recognition network error. Check your connection.");
+        } else if (code && code !== "aborted") {
+          setError(`Voice error: ${code}`);
+        }
+      };
+
+      rec.onend = () => {
+        setListening(false);
+        setInterim("");
+        const finalTranscript = turnBuffer.current.trim();
+        turnBuffer.current = "";
+        if (activeMode.current === "conversation" && finalTranscript) {
+          callbacksRef.current?.onTurnEnd?.(finalTranscript);
+        }
+      };
+
+      recognition.current = rec;
+      try {
+        rec.start();
+        setListening(true);
+      } catch {
+        setListening(false);
+        setError("Could not start microphone. Please try again.");
+      }
+    },
+    [lang]
+  );
 
   const stop = useCallback(() => {
-    if (!recognition.current) return;
     try {
-      recognition.current.stop();
-      setListening(false);
+      recognition.current?.stop();
     } catch {}
+    setListening(false);
+    setInterim("");
   }, []);
 
-  return { supported, listening, interim, start, stop };
+  const clearError = useCallback(() => setError(""), []);
+
+  return { supported, listening, interim, error, clearError, start, stop };
 }
 
 export function useSpeechOutput() {
